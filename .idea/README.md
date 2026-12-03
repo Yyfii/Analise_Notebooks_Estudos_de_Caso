@@ -218,6 +218,86 @@ Exemplo hipotético:
 | Total | 8 GB |
 
 Observação: a consulta dos módulos não identifica necessariamente todos os slots físicos disponíveis. É necessário confirmar a configuração na documentação do fabricante.
+### 5.4.1 Diferença entre memória física e memória virtual
+
+Ao executar o comando `systeminfo` no CMD, o Windows apresenta informações sobre memória física e memória virtual.
+
+É importante saber diferenciar essas informações durante o diagnóstico técnico.
+
+### Memória física (RAM)
+
+Representa a memória RAM instalada e reconhecida pelo Windows.
+
+É utilizada para:
+
+- Executar programas.
+- Manter abas abertas no navegador.
+- Executar várias tarefas simultaneamente.
+- Armazenar temporariamente dados utilizados pelo sistema.
+
+Exemplo:
+
+```text
+Memória física total: 8.192 MB
+```
+
+Nesse caso, o notebook possui aproximadamente **8 GB de RAM**.
+
+### Memória virtual
+
+É um recurso do Windows utilizado para gerenciar a memória do sistema.
+
+Quando necessário, o Windows utiliza um espaço do armazenamento (SSD ou HD), por meio do arquivo de paginação `pagefile.sys`, para complementar a memória física.
+
+Isso permite que o sistema continue trabalhando mesmo quando a RAM está bastante ocupada.
+
+**Importante:** memória virtual não significa memória RAM instalada.
+
+### Diferenças entre memória física e virtual
+
+| Característica | RAM física | Memória virtual |
+|---|---|---|
+| Onde funciona | Módulos de RAM | RAM e armazenamento |
+| Velocidade | Muito rápida | Paginação em disco é mais lenta |
+| Instalação física | Sim | Não |
+| Pode receber upgrade? | Sim, se compatível | É gerenciada pelo Windows |
+| Utilização | Execução de programas | Gerenciamento e complementação da memória |
+
+### Consultar a memória física pelo PowerShell
+
+```powershell
+Get-CimInstance Win32_ComputerSystem |
+Select-Object @{N='RAM_GB';E={[math]::Round($_.TotalPhysicalMemory/1GB,2)}}
+```
+
+### Consultar a memória virtual pelo PowerShell
+
+```powershell
+Get-CimInstance Win32_OperatingSystem |
+Select-Object TotalVirtualMemorySize, FreeVirtualMemory
+```
+
+Os valores retornados por essa consulta são apresentados em KB.
+
+### Como interpretar durante o diagnóstico
+
+Exemplo hipotético:
+
+| Informação | Resultado |
+|---|---:|
+| Memória física total | 8 GB |
+| Memória virtual máxima | 12 GB |
+| Memória virtual em uso | 4 GB |
+
+Nesse cenário, o notebook possui **8 GB de RAM física**, e não 12 GB.
+
+### O que registrar na ficha técnica?
+
+Registrar a quantidade de memória física instalada e reconhecida pelo Windows.
+
+A memória virtual pode ser consultada adicionalmente quando houver necessidade de investigar pressão de memória ou utilização do arquivo de paginação.
+
+**Dica técnica:** se a utilização da RAM estiver constantemente próxima de 100%, pode existir pressão de memória. Avalie também os processos em execução, a memória disponível e a atividade de paginação antes de recomendar um upgrade.
 
 ## 5.5 Identificar HD ou SSD
 
