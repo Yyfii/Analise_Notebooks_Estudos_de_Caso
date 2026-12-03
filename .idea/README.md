@@ -186,6 +186,90 @@ Apresenta:
 - Quantidade de núcleos.
 - Quantidade de processadores lógicos (threads).
 
+### Cores e Logical Processors
+
+Ao identificar o processador pelo PowerShell, são apresentadas duas informações importantes:
+
+- **NumberOfCores:** quantidade de núcleos físicos do processador.
+- **NumberOfLogicalProcessors:** quantidade de processadores lógicos reconhecidos pelo Windows.
+
+#### Cores (núcleos físicos)
+
+São os núcleos físicos existentes dentro do processador. Cada núcleo pode executar tarefas independentemente dos demais.
+
+#### Logical Processors (processadores lógicos)
+
+São as unidades lógicas de processamento disponibilizadas ao sistema operacional.
+
+Tecnologias como Intel Hyper-Threading e AMD SMT permitem que um núcleo físico disponibilize mais de uma unidade lógica de processamento.
+
+#### Exemplo
+
+```text
+NumberOfCores: 4
+NumberOfLogicalProcessors: 8
+```
+
+Interpretação:
+
+- 4 núcleos físicos.
+- 8 processadores lógicos (threads).
+
+Isso não significa que o processador possui 8 núcleos físicos.
+
+#### Diferenças
+
+| Característica | Cores | Logical Processors |
+|---|---|---|
+| Significado | Núcleos físicos | Unidades lógicas |
+| Origem | Hardware do processador | Núcleos e tecnologia de threads |
+| Exemplo | 4 | 8 |
+
+**Observação técnica:** a quantidade de núcleos e processadores lógicos ajuda a compreender a capacidade de processamento, mas não determina sozinha o desempenho do notebook. Também devem ser considerados a geração, arquitetura, frequência e eficiência do processador.
+
+### Frequência do processador (Clock Speed)
+
+A frequência representa a velocidade de operação do processador, medida em GHz (Gigahertz).
+
+1 GHz equivale a 1 bilhão de ciclos por segundo.
+
+#### Frequência base
+
+É a frequência de referência especificada pelo fabricante para determinadas condições de operação.
+
+#### Frequência máxima (Turbo / Boost)
+
+É a frequência que o processador pode atingir automaticamente em determinadas condições, dependendo de temperatura, energia e carga de trabalho.
+
+#### Consultar frequência pelo PowerShell
+
+```powershell
+Get-CimInstance Win32_Processor |
+Select-Object Name, MaxClockSpeed, CurrentClockSpeed
+```
+
+Para apresentar os valores em GHz:
+
+```powershell
+Get-CimInstance Win32_Processor |
+Select-Object Name,
+@{N='Frequencia_Max_GHz';E={[math]::Round($_.MaxClockSpeed/1000,2)}},
+@{N='Frequencia_Atual_GHz';E={[math]::Round($_.CurrentClockSpeed/1000,2)}}
+```
+
+#### Interpretação
+
+| Informação | Significado |
+|---|---|
+| Name | Modelo do processador |
+| MaxClockSpeed | Frequência máxima informada pelo Windows |
+| CurrentClockSpeed | Frequência atual informada pelo Windows |
+
+**Observação técnica:** a frequência varia conforme a carga de trabalho, temperatura e gerenciamento de energia. MaxClockSpeed não representa necessariamente o Turbo máximo oficial do fabricante.
+
+Para confirmar a frequência base e máxima, consultar as especificações técnicas do modelo exato do processador.
+
+
 ## 5.4 Identificar a memória RAM
 
 **PowerShell:**
